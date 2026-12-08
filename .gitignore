@@ -1,0 +1,7 @@
+/target
+**/*.rs.bk
+*.pdb
+
+# Puzzle inputs are personal (they require your AoC session token to
+# download). Uncomment the line below if you don't want to commit them.
+# inputs/
