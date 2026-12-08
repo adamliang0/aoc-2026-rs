@@ -1,0 +1,8 @@
+[package]
+name = "aoc"
+description = "AOC 2026 Solutions by Adam Liang"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
