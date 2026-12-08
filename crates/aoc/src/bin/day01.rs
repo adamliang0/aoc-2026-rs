@@ -1,11 +1,9 @@
 fn main() {
-    let input = match std::fs::read_to_string("inputs/2026/day01.txt") {
-        Ok(input) => input.lines().map(str::parse).collect::<Result<_,_>>(),
-        Err(error) => {
-            eprintln!("Error reading file: {error}");
-            return;
-        }
-    };
+    let input = std::fs::read_to_string("inputs/2026/day01.txt");
 
-    println!("{input}")
+    if let Ok(contents) = input {
+        for line in contents.lines() {
+            println!("{line}")
+        }
+    }
 }

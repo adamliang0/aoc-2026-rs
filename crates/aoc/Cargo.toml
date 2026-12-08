@@ -6,3 +6,4 @@ edition.workspace = true
 publish = false
 
 [dependencies]
+aoc-utils = { workspace = true }
