@@ -25,6 +25,7 @@ fn main() {
             distance += 1;
         }
 
+        distance += 1;
         println!("found waypoint {distance}")
 
     }
