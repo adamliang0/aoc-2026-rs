@@ -9,7 +9,7 @@ fn main() {
     let mut distance = 0;
     for ch in input.chars() {
 
-        if !ch.is_alphabetic() {
+        if !waypoint.contains(&ch) {
             continue
         }
 
@@ -21,7 +21,7 @@ fn main() {
         // if not, we would increment the distance.
 
         // o(6)
-        while waypoint[distance % 6] != ch {
+        while waypoint[distance % waypoint.len()] != ch {
             distance += 1;
         }
 
