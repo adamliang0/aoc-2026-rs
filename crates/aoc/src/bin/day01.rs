@@ -1,37 +1,59 @@
-/// Helper to count occurences
-fn count_occurences(data: &[u16]) -> Vec<u32> {
-    let mut counts = vec![0u32; std::u16::MAX as usize + 1];
+use std::collections::HashMap;
 
-    for &x in data {
-        counts[x as usize] += 1
-    }
-
-    counts
-}
-
-fn most_common(counts: &[u32], k: usize) -> Vec<u16> {
-    let mut pairs: Vec<(u32, u16)> = counts
+fn find_most_common(counts: &HashMap<u16,u32>, k: usize) -> Vec<u16> {
+    let mut pairs: Vec<(u16,u32)> = counts
         .iter()
-        .enumerate()
-        .filter(|&(_, &count)| count > 0)
-        .map(|(value, &count)| (count, value as u16))
+        .map(|(&id, &count)| (id, count))
         .collect();
 
-    pairs.sort_unstable_by(|a,b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
+    pairs.sort_unstable_by(|a,b| {
+        b.1.cmp(&a.1)
+            .then_with(|| a.0.cmp(&b.0))
+    });
 
-    pairs.into_iter().take(k).map(|(_,value)| value).collect()
+    pairs.into_iter().take(k).map(|(id,_)| id).collect()
 }
 
+fn find_least_common(counts: &HashMap<u16,u32>, k: usize) -> Vec<u16> {
+    let mut pairs: Vec<(u16,u32)> = counts
+        .iter()
+        .map(|(&id, &count)| (id, count))
+        .collect();
 
+    pairs.sort_unstable_by(|a,b| {
+        a.1.cmp(&b.1)
+            .then_with(|| a.0.cmp(&b.0))
+    });
+
+    pairs.into_iter().take(k).map(|(id,_)| id).collect()
+}
+
+fn product_of_numbers(nums: &Vec<u16>) -> u32 {
+    nums.iter().fold(1u32, |acc, &x| acc * x as u32)
+}
+
+/// Approach: I imported the data as using the fs package and split it by line and parsed each item to u16 (numbers are 3 digit length in size so wont go over u16). We then took the vector of U16 integers and created a hash map by iterating through the vec, and maintained a count for each unique integer.
+/// I using the shared hashmap, i created a helper for extracting least and most common. In the helpers, we converted the hashmap to pairs of id, count in order to sort. Once done, I used sort_unstable_by to compare the counts first (largest first), then by the numbers themselves (smallest first). To extract he least common, I copied the function down and changed it to compare the counts prioritizing smallest first `a.1.cmp(&b.1)`.
+/// Once that was done and we have the 3 numbers, i iterated over the 3 and using fold with an intial value of 1u32, multipled each value into the accumulator. This have me the answer.
+///
 fn main() {
     let input = std::fs::read_to_string("inputs/2026/day01.txt").unwrap();
 
     let data: Vec<u16> = input.lines().filter_map(|line| line.parse::<u16>().ok()).collect();
 
-    let counts = count_occurences(&data);
-    let top = most_common(&counts, 3);
-    // is this a problematic operation as we need to mult 3 u16 together
-    let ans = top.iter().fold(1u32, |acc, &x| acc * x as u32);
+    let counts: HashMap<u16, u32> = data
+        .iter()
+        .fold(HashMap::new(), |mut counts, &value| {
+            *counts.entry(value).or_insert(0) += 1;
+            counts
+        });
 
-    println!("{:?}", ans)
+    let most_common = find_most_common(&counts, 3);
+    let least_common = find_least_common(&counts, 3);
+
+    let product_most_common = product_of_numbers(&most_common);
+    let product_least_common = product_of_numbers(&least_common);
+
+    println!("{:?}", product_most_common);
+    println!("{:?}", product_least_common);
 }
