@@ -21,13 +21,13 @@ fn main() {
         // if not, we would increment the distance.
 
         // o(6)
-        while waypoint[distance % waypoint.len()] != ch {
-            distance += 1;
+
+        let mut steps = 1;
+        while waypoint[(distance + steps) % waypoint.len()] != ch {
+            steps += 1
         }
 
-        distance += 1;
-        println!("found waypoint {distance}")
-
+        distance += steps;
     }
 
     println!("{:?}", distance)
