@@ -4,7 +4,9 @@ const WAYPOINTS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
 
 fn get_distance(input: &String) -> u32 {
     // input.chars().for_each(|ch| println!("{ch}"));
-    let mut distance = 0;
+    let mut distance: u32 = 0;
+    let mut previous = 'r';
+
     for ch in input.chars() {
 
         if !WAYPOINTS.contains(&ch) {
@@ -20,12 +22,12 @@ fn get_distance(input: &String) -> u32 {
 
         // o(6)
 
-        let mut steps = 1;
-        while WAYPOINTS[(distance + steps) % WAYPOINTS.len()] != ch {
-            steps += 1
-        }
+        let Some(steps) = steps_to_next_point(previous, ch) else {
+            continue;
+        };
 
-        distance += steps;
+        distance += u32::from(steps);
+        previous = ch;
     }
 
     distance as u32
