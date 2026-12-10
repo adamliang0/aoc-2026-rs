@@ -28,6 +28,12 @@ fn count_squares(grid: &Grid<char>) -> usize {
     count
 }
 
+//          0 1 2 3
+// row 0    . A . .
+// row 1    . . . B
+// row 2    C . . .
+// row 3    . . D .
+
 fn count_rotated_squares(grid: &Grid<char>) -> usize {
     unimplemented!()
 }
@@ -37,4 +43,40 @@ fn main() {
     let grid = Grid::from_str(&input, |c| c);
 
     println!("{}", count_squares(&grid));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn count_rotated_squares_axis_aligned() {
+        let grid = Grid::from_str("#...#\n.....\n.....\n.....\n#...#", |c| c);
+
+        assert_eq!(count_rotated_squares(&grid), 1);
+    }
+
+    #[test]
+    fn count_rotated_squares_tilted() {
+        let grid = Grid::from_str(".#...\n....#\n.....\n#....\n...#.", |c| c);
+
+        assert_eq!(count_rotated_squares(&grid), 1);
+    }
+
+    #[test]
+    fn count_rotated_squares_diamond() {
+        let grid = Grid::from_str("..#..\n.....\n#...#\n.....\n..#..", |c| c);
+
+        assert_eq!(count_rotated_squares(&grid), 1);
+    }
+
+    #[test]
+    fn count_rotated_squares_larger_tilted() {
+        let grid = Grid::from_str(
+            "....#..\n.......\n#......\n.......\n......#\n.......\n..#....",
+            |c| c,
+        );
+
+        assert_eq!(count_rotated_squares(&grid), 1);
+    }
 }
