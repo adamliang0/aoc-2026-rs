@@ -77,6 +77,7 @@ fn main() {
     let grid = Grid::from_str(&input, |c| c);
 
     println!("{}", count_squares(&grid));
+    println!("{}", count_rotated_squares(&grid));
 }
 
 #[cfg(test)]
