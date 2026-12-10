@@ -1,15 +1,13 @@
+use std::{collections::HashMap};
 
+const WAYPOINTS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
 
-fn main() {
-    let input = std::fs::read_to_string("inputs/2026/day02.txt").unwrap();
-
-    let waypoint: Vec<char> = "roygbv".chars().collect();
-
+fn get_distance(input: &String) -> u32 {
     // input.chars().for_each(|ch| println!("{ch}"));
     let mut distance = 0;
     for ch in input.chars() {
 
-        if !waypoint.contains(&ch) {
+        if !WAYPOINTS.contains(&ch) {
             continue
         }
 
@@ -23,12 +21,68 @@ fn main() {
         // o(6)
 
         let mut steps = 1;
-        while waypoint[(distance + steps) % waypoint.len()] != ch {
+        while WAYPOINTS[(distance + steps) % WAYPOINTS.len()] != ch {
             steps += 1
         }
 
         distance += steps;
     }
 
-    println!("{:?}", distance)
+    distance as u32
+}
+
+fn steps_to_next_point(prev: char, next: char) -> Option<u8> {
+    let n = WAYPOINTS.len();
+    let prev_pos = WAYPOINTS.iter().position(|&ch| ch == prev)?;
+    let next_pos = WAYPOINTS.iter().position(|&ch| ch == next)?;
+
+    let steps = (next_pos + n - prev_pos) % n;
+
+    Some(if steps == 0 { n } else { steps } as u8)
+}
+
+fn get_pos(i: usize) -> usize {
+    (WAYPOINTS.len() - i) % WAYPOINTS.len()
+}
+
+
+fn main() {
+    let input = std::fs::read_to_string("inputs/2026/day02.txt").unwrap();
+
+    // Solution 1
+    let distance = get_distance(&input);
+
+    println!("{distance}");
+
+    // Solution 2: rearrange the program chars so that the robot would move as far as possible.
+    let counts: HashMap<char, u32> = input.chars().fold(HashMap::new(), |mut counts, value| {
+        if !WAYPOINTS.contains(&value) {
+            return counts;
+        }
+        *counts.entry(value).or_insert(0) += 1;
+        counts
+    });
+
+
+    let mut distance = 0;
+    let mut previous = 'r';
+
+    for i in 0..WAYPOINTS.len() {
+        let pos = get_pos(i);
+        let ch = WAYPOINTS[pos];
+
+        let Some(count) = counts.get(&ch) else {
+            continue;
+        };
+
+
+
+        distance += steps_to_next_point(previous, ch).unwrap() as u32;
+        distance += 6 * (count - 1);
+
+        previous = ch
+    }
+
+    println!("{distance}")
+
 }
