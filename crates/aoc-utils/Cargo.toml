@@ -1,0 +1,8 @@
+[package]
+name = "aoc-utils"
+description = "Shared helpers (input loading, grid, timing) for Advent of Code solutions"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
