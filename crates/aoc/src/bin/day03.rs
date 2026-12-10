@@ -44,8 +44,8 @@ fn count_rotated_squares(grid: &Grid<char>) -> u32 {
             }
             // once we found the first tree, we search for the top-right tree.
 
-            for by in ay+1..grid.height() {
-                for bx in ax+1..grid.width() {
+            for by in ay..grid.height() {
+                for bx in ax + 1..grid.width() {
                     if grid.at(bx, by) != &MARKER {
                         continue;
                     }
@@ -58,10 +58,10 @@ fn count_rotated_squares(grid: &Grid<char>) -> u32 {
                         continue;
                     }
 
-                    let (cx,cy) = (ax - offset_y, ay + offset_x);
-                    let (dx,dy) = (bx - offset_y, by + offset_x);
+                    let (cx, cy) = (ax - offset_y, ay + offset_x);
+                    let (dx, dy) = (bx - offset_y, by + offset_x);
 
-                    if grid.at(cx,cy) == &MARKER && grid.at(dx,dy) == &MARKER {
+                    if grid.at(cx, cy) == &MARKER && grid.at(dx, dy) == &MARKER {
                         count += 1;
                     }
                 }
