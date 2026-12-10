@@ -34,8 +34,42 @@ fn count_squares(grid: &Grid<char>) -> usize {
 // row 2    C . . .
 // row 3    . . D .
 
-fn count_rotated_squares(grid: &Grid<char>) -> usize {
-    unimplemented!()
+fn count_rotated_squares(grid: &Grid<char>) -> u32 {
+    let mut count = 0u32;
+
+    for ay in 0..grid.height() {
+        for ax in 0..grid.width() {
+            if grid.at(ax, ay) != &MARKER {
+                continue;
+            }
+            // once we found the first tree, we search for the top-right tree.
+
+            for by in ay..grid.height() {
+                for bx in ax..grid.width() {
+                    if grid.at(bx, by) != &MARKER {
+                        continue;
+                    }
+
+                    // assume we found the second tree.
+                    let offset_x = bx - ax;
+                    let offset_y = by - ay;
+
+                    if offset_y > ax || offset_x >= grid.height() - by {
+                        continue;
+                    }
+
+                    let (cx,cy) = (ax - offset_y, ay + offset_x);
+                    let (dx,dy) = (bx - offset_y, by + offset_x);
+
+                    if grid.at(cx,cy) == &MARKER && grid.at(dx,dy) == &MARKER {
+                        count += 1;
+                    }
+                }
+            }
+        }
+    }
+
+    count
 }
 
 fn main() {
@@ -78,5 +112,42 @@ mod tests {
         );
 
         assert_eq!(count_rotated_squares(&grid), 1);
+    }
+
+    #[test]
+    fn count_rotated_squares_six_axis_aligned() {
+        let grid = Grid::from_str(
+            "#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#",
+            |c| c,
+        );
+
+        assert_eq!(count_rotated_squares(&grid), 6);
+    }
+
+    #[test]
+    fn count_rotated_squares_six_tilted() {
+        let grid = Grid::from_str(
+            "..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#..",
+            |c| c,
+        );
+
+        assert_eq!(count_rotated_squares(&grid), 6);
+    }
+
+    #[test]
+    fn count_rotated_squares_five_mixed() {
+        let grid = Grid::from_str("#.###\n.##.#\n##.##\n.#.#.\n.##.#", |c| c);
+
+        assert_eq!(count_rotated_squares(&grid), 5);
+    }
+
+    #[test]
+    fn count_rotated_squares_fully_marked() {
+        let grid = Grid::from_str(
+            "#######\n#######\n#######\n#######\n#######\n#######\n#######",
+            |c| c,
+        );
+
+        assert_eq!(count_rotated_squares(&grid), 196);
     }
 }
