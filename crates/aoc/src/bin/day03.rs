@@ -1,35 +1,34 @@
-fn main() {
-    let input = std::fs::read_to_string("inputs/2026/day03.txt").unwrap();
+use aoc_utils::{Grid, read_input};
 
-    let grid: Vec<Vec<char>> = input.lines().map(|line| line.chars().collect()).collect();
+/// Count axis-aligned squares whose four corners match `marker`.
+/// Cells along the edges and inside the square do not need to match.
+fn count_squares(grid: &Grid<char>, marker: char) -> usize {
+    let mut count = 0;
 
-    let mut count: u32 = 0;
-
-    for (i_0, row) in grid.iter().enumerate() {
-        for (j_0, &top_left) in row.iter().enumerate() {
-            if top_left != '#' {
-                continue
+    for y in 0..grid.height() {
+        for x in 0..grid.width() {
+            if grid.at(x, y) != &marker {
+                continue;
             }
 
-            for (j_1, &top_right) in row.iter().enumerate().skip(j_0 + 1) {
-                // scan right from j_0
-                if top_right != '#' {
-                    continue
-                }
-
-                // assuming we found somthing
-                let side = j_1 - j_0;
-
-                let Some(bottom_row) = grid.get(i_0 + side) else {
-                    continue;
-                };
-
-                if bottom_row.get(j_1) == Some(&'#') && bottom_row.get(j_0) == Some(&'#') {
-                    count+=1
+            let max_side = (grid.width() - x - 1).min(grid.height() - y - 1);
+            for side in 1..=max_side {
+                if grid.at(x + side, y) == &marker
+                    && grid.at(x, y + side) == &marker
+                    && grid.at(x + side, y + side) == &marker
+                {
+                    count += 1;
                 }
             }
         }
     }
 
-    println!("{:?}", count)
+    count
+}
+
+fn main() {
+    let input = read_input(2026, 3);
+    let grid = Grid::from_str(&input, |c| c);
+
+    println!("{}", count_squares(&grid, '#'));
 }
