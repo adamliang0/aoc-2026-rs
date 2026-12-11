@@ -1,9 +1,7 @@
-use aoc_utils::{Grid, read_input};
+use aoc_utils::{Grid, Timer, read_input};
 
 const MARKER: char = '#';
 
-/// Count axis-aligned squares whose four corners match `marker`.
-/// Cells along the edges and inside the square do not need to match.
 fn count_squares(grid: &Grid<char>) -> usize {
     let mut count = 0;
 
@@ -76,8 +74,11 @@ fn main() {
     let input = read_input(2026, 3);
     let grid = Grid::from_str(&input, |c| c);
 
-    println!("{}", count_squares(&grid));
-    println!("{}", count_rotated_squares(&grid));
+    let timer = Timer::start();
+    println!("{}, {}", count_squares(&grid), timer.elapsed_fmt());
+
+    let timer = Timer::start();
+    println!("{}, {}", count_rotated_squares(&grid), timer.elapsed_fmt());
 }
 
 #[cfg(test)]
