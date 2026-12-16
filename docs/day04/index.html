@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Day 04 · Barcode workshop</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            color: #183637;
+            background: #f6f4ed;
+            font:
+                16px/1.5 system-ui,
+                sans-serif;
+        }
+        main {
+            max-width: 780px;
+            margin: auto;
+            padding: 32px 14px 80px;
+        }
+        h1 {
+            font-size: clamp(30px, 6vw, 46px);
+            letter-spacing: -0.05em;
+            line-height: 1.1;
+            margin: 14px 0;
+        }
+        h2 {
+            font-size: 19px;
+            margin: 0;
+        }
+        p {
+            margin: 8px 0 14px;
+        }
+        small,
+        code,
+        input,
+        select,
+        .strip {
+            font:
+                bold 15px ui-monospace,
+                monospace;
+        }
+        small {
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-size: 12px;
+        }
+        header,
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            align-items: center;
+        }
+        header {
+            justify-content: space-between;
+        }
+        input,
+        button,
+        select {
+            color: inherit;
+            background: white;
+            border: 1px solid #9caeaa;
+            border-radius: 7px;
+            padding: 9px;
+        }
+        input {
+            text-align: center;
+            width: 4ch;
+            padding: 6px 0;
+            background: #fff9dc;
+            border-color: #b89b45;
+        }
+        button,
+        select {
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button[type="submit"] {
+            background: #09695a;
+            color: white;
+            border-color: #09695a;
+        }
+        :focus-visible {
+            outline: 3px solid #3074ce;
+            outline-offset: 2px;
+        }
+        aside,
+        form {
+            padding: clamp(12px, 3vw, 22px);
+            border-radius: 14px;
+            margin: 14px 0;
+        }
+        aside {
+            background: #15383e;
+            color: white;
+        }
+        form {
+            background: white;
+            border: 1px solid #d6ded8;
+        }
+        form.solved {
+            border-color: #289379;
+        }
+        .strip {
+            display: grid;
+            grid-template-columns: 4em repeat(var(--count), minmax(0, 1fr));
+            gap: 4px;
+            align-items: center;
+            text-align: center;
+            margin: 12px 0;
+            font-size: clamp(11px, 2.5vw, 15px);
+        }
+        .strip span {
+            text-align: left;
+            font-weight: normal;
+        }
+        .strip b,
+        .strip i {
+            border-radius: 5px;
+            padding: 5px 0;
+            font-style: normal;
+            background: #eef1ef;
+            color: #15383e;
+        }
+        .strip b {
+            font-size: 1.35em;
+        }
+        .strip input {
+            width: 100%;
+            min-width: 0;
+            font-size: inherit;
+        }
+        .strip .r {
+            background: #ff9289;
+        }
+        .strip .o {
+            background: #ffbb75;
+        }
+        .strip .y {
+            background: #ffe47a;
+        }
+        .strip .g {
+            background: #78dfb3;
+        }
+        .strip .b {
+            background: #8ecaff;
+        }
+        .strip .v {
+            background: #d3baff;
+        }
+        .strip .pair {
+            outline: 2px solid #b22d24;
+            outline-offset: 1px;
+        }
+        .strip .start {
+            border-left: 3px solid #087362;
+        }
+        .feedback:not(:empty),
+        .hint {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 6px;
+            background: #fff2d9;
+        }
+        .solved .feedback {
+            background: #dcf5ea;
+        }
+        summary {
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+    <main>
+        <header>
+            <small>Day 04 / Perilous Pier</small
+            ><label
+                >Barcode
+                <select id="sample">
+                    <option>?rv</option>
+                    <option>rgbrgbrgbr</option>
+                    <option>o??v???y</option>
+                    <option>??bg?v??</option>
+                    <option>??b?????</option>
+                    <option>???</option>
+                </select></label
+            >
+        </header>
+        <h1>How short can the pattern be?</h1>
+        <p>
+            You pay for the pattern once. The printer repeats it for free and
+            stops at the end of the barcode. Every visible letter must match. A
+            <b>?</b> accepts any color.
+        </p>
+        <aside>
+            <small>Worked example · pattern rg</small>
+            <div class="strip" style="--count: 5">
+                <span>Index</span><strong>0</strong> <strong>1</strong
+                ><strong>2</strong><strong>3</strong><strong>4</strong>
+                <span>Print</span><b class="r">r</b><b class="g">g</b
+                ><b class="r">r</b><b class="g">g</b><b class="r">r</b>
+                <span>Slot</span><i>0</i><i>1</i><i>0</i><i>1</i><i>0</i>
+            </div>
+            Two instructions print five letters. Slot 0 always prints <b>r</b>,
+            and slot 1 always prints <b>g</b>. At index 4 we’re back at slot 0
+            because <code>4 % 2 = 0</code>.
+        </aside>
+        <h2>Your turn</h2>
+        <p>
+            Fill in the missing slot number in each row. Then type a pattern
+            using <code>r o y g b v</code>, or type <b>X</b> if one slot would
+            need two different colors. Try lengths in order. Stop at the first
+            match or keep comparing.
+        </p>
+        <details>
+            <summary>How does this relate to the Rust loops?</summary>
+            <p>
+                Each row is one pass through
+                <code>for instruction_length in 1..=barcode_length</code>. The
+                inner loops compare visible letters in pairs. Only compare
+                letters with the same slot number:
+                <code>index % instruction_length</code>.
+            </p>
+            <p>
+                If a pair disagrees, <code>works = false</code> and Rust tries
+                the next length. Otherwise it returns this length. You’re
+                building a pattern to see why it works; Rust only needs to rule
+                out conflicts.
+            </p>
+        </details>
+        <div id="sheets"></div>
+        <button id="reset" type="button">Clear this barcode</button>
+    </main>
+    <script>
+        const sample = document.querySelector("#sample");
+        const sheets = document.querySelector("#sheets");
+
+        function inspect(text, length) {
+            const pattern = Array(length).fill("?");
+            const first = [];
+            for (let i = 0; i < text.length; i++) {
+                if (text[i] === "?") continue;
+                const slot = i % length;
+                if (pattern[slot] === "?") {
+                    pattern[slot] = text[i];
+                    first[slot] = i;
+                } else if (pattern[slot] !== text[i]) {
+                    return { pair: [first[slot], i], slot };
+                }
+            }
+            return { pattern };
+        }
+
+        function mismatch(text, pattern) {
+            for (let i = 0; i < text.length; i++) {
+                if (text[i] !== "?" && text[i] !== pattern[i % pattern.length])
+                    return i;
+            }
+            return -1;
+        }
+
+        function tiles(text, length = 0) {
+            return [...text]
+                .map(
+                    (c, i) =>
+                        `<b class="${c} ${length && i && i % length === 0 ? "start" : ""}">${c}</b>`,
+                )
+                .join("");
+        }
+
+        function attempt(text, length) {
+            const form = document.createElement("form");
+            const result = inspect(text, length);
+            const blank = result.pair ? result.pair[1] : text.length - 1;
+            const slot = blank % length;
+            const positions = [...text].map((_, i) => i);
+            form.style.setProperty("--count", text.length);
+            form.innerHTML = `
+        <h2>Length ${length} · ${length === 1 ? "one slot" : `slots 0 to ${length - 1}`}</h2>
+        <div class="strip">
+            <span>Index</span>${positions.map((i) => `<strong>${i}</strong>`).join("")}
+            <span>Given</span>${tiles(text)}
+            <span>Slot</span>${positions
+                .map((i) =>
+                    i === blank
+                        ? `<input aria-label="Length ${length}, slot at index ${i}" inputmode="numeric" placeholder="_" required>`
+                        : `<i>${i % length}</i>`,
+                )
+                .join("")}
+        </div>
+        <div class="actions">
+            <label>Pattern or X <input style="width:${Math.max(5, length + 2)}ch" autocomplete="off" spellcheck="false" required></label>
+            <button type="submit">Check</button><button type="button">Hint</button>
+        </div>
+        <div class="hint" hidden></div><div class="feedback" role="status"></div>`;
+            const [number, answer] = form.querySelectorAll("input");
+            const feedback = form.querySelector(".feedback");
+            const hint = form.querySelector(".hint");
+            const letters = form.querySelectorAll(".strip b");
+            const equation = `${blank} % ${length} = ${slot}`;
+            form.querySelector("button[type=button]").onclick = () => {
+                hint.hidden = !hint.hidden;
+                hint.textContent =
+                    `Count from 0 to ${length - 1}, then restart at 0. ` +
+                    (result.pair
+                        ? `Compare indices ${result.pair.join(" and ")}. Could the same instruction print both?`
+                        : "Read down each slot group. Copy the known letter into that slot. If you only see ?, choose any color.");
+            };
+            function clearFeedback() {
+                form.classList.remove("solved");
+                feedback.textContent = "";
+                for (const letter of letters) letter.classList.remove("pair");
+            }
+            form.oninput = clearFeedback;
+            form.onsubmit = (event) => {
+                event.preventDefault();
+                clearFeedback();
+                const pattern = answer.value.trim().toLowerCase();
+                if (number.value.trim() !== String(slot)) {
+                    feedback.textContent = `Try the slot again. Divide index ${blank} by ${length}. What’s the remainder?`;
+                    return;
+                }
+                if (pattern === "x") {
+                    if (!result.pair) {
+                        feedback.textContent = `${equation} is right. No slot has conflicting letters. Try writing the pattern, using any color for an unconstrained slot.`;
+                        return;
+                    }
+                    const [a, b] = result.pair;
+                    letters[a].classList.add("pair");
+                    letters[b].classList.add("pair");
+                    feedback.textContent = `✓ Correct. ${equation}. Indices ${a} and ${b} both use slot ${slot}, but need ${text[a]} and ${text[b]}. Try the next length.`;
+                } else {
+                    if (
+                        pattern.length !== length ||
+                        !/^[roygbv]+$/.test(pattern)
+                    ) {
+                        feedback.textContent = `Enter ${length} color letter${length === 1 ? "" : "s"} without spaces, or X for impossible.`;
+                        return;
+                    }
+                    const i = mismatch(text, pattern);
+                    const printed = pattern
+                        .repeat(Math.ceil(text.length / length))
+                        .slice(0, text.length);
+                    feedback.innerHTML = `<div class="strip"><span>Print</span>${tiles(printed, length)}</div>`;
+                    if (i !== -1) {
+                        feedback.querySelectorAll("b")[i].classList.add("pair");
+                        letters[i].classList.add("pair");
+                        feedback.append(
+                            `Index ${i} needs ${text[i]}, but slot ${i % length} prints ${printed[i]}. Check the other letters using that slot.`,
+                        );
+                        return;
+                    }
+                    feedback.append(
+                        `✓ ${equation}. Your pattern matches every visible letter. Compare with the shorter lengths above.`,
+                    );
+                }
+                form.classList.add("solved");
+                hint.hidden = true;
+            };
+            return form;
+        }
+
+        function worksheet(text) {
+            const sheet = document.createElement("div");
+            sheet.id = `sheet-${sample.selectedIndex}`;
+            let minimum;
+            for (let length = 1; length <= text.length; length++) {
+                sheet.append(attempt(text, length));
+                if (!minimum && !inspect(text, length).pair) minimum = length;
+            }
+            const finish = document.createElement("form");
+            finish.innerHTML = `<h2>What would Rust return?</h2>
+        <p>Several lengths may work. Which one costs the least?</p>
+        <div class="actions"><label>Fewest instructions <input inputmode="numeric" required></label><button type="submit">Check minimum</button></div>
+        <div class="feedback" role="status"></div>`;
+            const feedback = finish.querySelector(".feedback");
+            finish.oninput = () => {
+                feedback.textContent = "";
+                finish.classList.remove("solved");
+            };
+            finish.onsubmit = (event) => {
+                event.preventDefault();
+                const value = Number(finish.querySelector("input").value);
+                finish.classList.toggle("solved", value === minimum);
+                if (
+                    !Number.isInteger(value) ||
+                    value < 1 ||
+                    value > text.length
+                )
+                    feedback.textContent = "Choose one of the lengths above.";
+                else if (value === minimum)
+                    feedback.textContent = `✓ Correct! Rust returns ${minimum}. ${minimum === 1 ? "One instruction is the cheapest possible." : "Every shorter length forces two different letters into one slot."}`;
+                else if (inspect(text, value).pair)
+                    feedback.textContent = `Length ${value} has a conflict. Look for two different letters sharing a slot.`;
+                else
+                    feedback.textContent =
+                        "That works, but a shorter pattern works too. Look back at the earlier rows.";
+            };
+            sheet.append(finish);
+            return sheet;
+        }
+        function showSheet() {
+            for (const sheet of sheets.children) sheet.hidden = true;
+            const current = document.getElementById(
+                `sheet-${sample.selectedIndex}`,
+            );
+            if (current) current.hidden = false;
+            else sheets.append(worksheet(sample.value));
+        }
+        sample.onchange = showSheet;
+        document.querySelector("#reset").onclick = () => {
+            document.getElementById(`sheet-${sample.selectedIndex}`).remove();
+            showSheet();
+            sample.focus();
+        };
+        showSheet();
+    </script>
+</html>
