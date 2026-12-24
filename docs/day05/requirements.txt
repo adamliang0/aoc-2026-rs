@@ -1,2 +1,0 @@
-streamlit==1.69.0
-graphviz==0.21
