@@ -2,4 +2,4 @@
 name = "aoc-day05"
 version = "0.1.0"
 requires-python = ">=3.14"
-dependencies = ["streamlit"]
+dependencies = ["graphviz>=0.21", "streamlit"]
